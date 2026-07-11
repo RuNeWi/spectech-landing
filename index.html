@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SpecTech — закажи спецтехнику в Свердловской области. Экскаваторы, краны, манипуляторы на карте в реальном времени.">
+  <title>SpecTech — Спецтехника Свердловской области</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="header" id="header">
+    <a href="#" class="logo">
+      <span class="logo-mark"><i data-lucide="hard-hat"></i></span>
+      <span class="logo-text">SpecTech</span>
+    </a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="#platform" class="nav-link">Платформа</a>
+      <a href="#showcase" class="nav-link">Демо</a>
+      <a href="#machines" class="nav-link">Техника</a>
+      <a href="#apps" class="nav-link">Скачать</a>
+    </nav>
+    <a href="#apps" class="btn btn-primary btn-sm btn-glow">Скачать</a>
+    <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <a href="#platform">Платформа</a>
+    <a href="#showcase">Демо</a>
+    <a href="#machines">Техника</a>
+    <a href="#apps">Скачать</a>
+  </div>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-mesh" aria-hidden="true">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="grid-pattern"></div>
+      </div>
+
+      <div class="hero-inner">
+        <div class="hero-content">
+          <div class="hero-badge reveal" data-delay="0">
+            <span class="status-dot pulse"></span>
+            Свердловская область · live
+          </div>
+
+          <h1 class="hero-title">
+            <span class="title-line reveal" data-delay="1">Спецтехника</span>
+            <span class="title-line reveal" data-delay="2"><span class="text-gradient" id="hero-typed">на карте за минуту</span></span>
+          </h1>
+
+          <p class="hero-sub reveal" data-delay="3">
+            Закажи экскаватор, кран или манипулятор с телефона.
+            Карта исполнителей, умный каталог, заказы и push — без звонков.
+          </p>
+
+          <div class="hero-cta reveal" data-delay="4">
+            <a href="#apps" class="btn btn-primary btn-lg btn-glow" data-magnetic>
+              <i data-lucide="download"></i>
+              Скачать приложение
+            </a>
+            <button type="button" class="btn btn-glass" id="random-machine-btn" data-magnetic>
+              <i data-lucide="shuffle"></i>
+              Случайная категория
+            </button>
+          </div>
+
+          <div class="hero-stats reveal" data-delay="5">
+            <div class="stat-card" data-tilt>
+              <span class="stat-num" data-count="25">0</span>
+              <span class="stat-label">км радиус</span>
+            </div>
+            <div class="stat-card" data-tilt>
+              <span class="stat-num" data-count="6">0</span>
+              <span class="stat-label">категорий</span>
+            </div>
+            <div class="stat-card" data-tilt>
+              <span class="stat-num stat-live">24/7</span>
+              <span class="stat-label">онлайн</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal-scale" data-delay="2">
+          <div class="phone-glow" aria-hidden="true"></div>
+          <div class="float-card float-card-1" data-parallax="0.06">
+            <i data-lucide="zap"></i>
+            <span>Realtime</span>
+          </div>
+          <div class="float-card float-card-2" data-parallax="0.1">
+            <i data-lucide="map-pin"></i>
+            <span>25 км</span>
+          </div>
+
+          <div class="phone-frame" id="phone-tilt">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="app-topbar">
+                <div class="app-brand">
+                  <span class="app-brand-icon"><i data-lucide="hard-hat"></i></span>
+                  SpecTech
+                </div>
+                <span class="app-status"><span class="status-dot pulse"></span> online</span>
+              </div>
+              <div class="app-map-wrap">
+                <div id="mini-map" class="app-map" role="img" aria-label="Карта исполнителей в Екатеринбурге"></div>
+                <button type="button" class="map-locate" id="map-locate" aria-label="Моё местоположение">
+                  <i data-lucide="locate-fixed"></i>
+                </button>
+              </div>
+              <div class="app-sheet" id="app-sheet">
+                <div class="app-sheet-handle"></div>
+                <div class="app-sheet-row">
+                  <div class="app-sheet-icon"><i data-lucide="truck"></i></div>
+                  <div class="app-sheet-text">
+                    <div class="app-sheet-title" id="sheet-title">Исполнитель рядом</div>
+                    <div class="app-sheet-sub" id="sheet-sub">Экскаватор · ~1.2 км · свободен</div>
+                  </div>
+                  <button type="button" class="app-sheet-action" aria-label="Подробнее">
+                    <i data-lucide="arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true">
+        <span>Листайте</span>
+        <div class="scroll-cue-line"></div>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <section class="marquee-section" aria-hidden="true">
+      <div class="marquee-row">
+        <div class="marquee-track">
+          <span class="pill-tag">Экскаватор</span><span class="pill-tag accent">Автокран</span>
+          <span class="pill-tag">Манипулятор</span><span class="pill-tag accent">Бульдозер</span>
+          <span class="pill-tag">Самосвал</span><span class="pill-tag accent">Погрузчик</span>
+          <span class="pill-tag">Экскаватор</span><span class="pill-tag accent">Автокран</span>
+          <span class="pill-tag">Манипулятор</span><span class="pill-tag accent">Бульдозер</span>
+          <span class="pill-tag">Самосвал</span><span class="pill-tag accent">Погрузчик</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENTO PLATFORM -->
+    <section class="section platform-section" id="platform">
+      <div class="section-head reveal">
+        <p class="section-tag">Платформа</p>
+        <h2 class="section-title">Больше, чем просто<br><span class="text-gradient">каталог техники</span></h2>
+        <p class="section-desc">Полноценная экосистема для заказчиков и исполнителей — с картой, геолокацией и мгновенными обновлениями.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card bento-large reveal" data-delay="0" data-tilt>
+          <div class="bento-glow"></div>
+          <div class="bento-icon"><i data-lucide="map"></i></div>
+          <h3>Карта исполнителей</h3>
+          <p>Живые маркеры, фильтр «онлайн», радиус 25 км и выбор категории прямо на карте.</p>
+          <div class="bento-visual map-preview" id="bento-map"></div>
+        </article>
+
+        <article class="bento-card reveal" data-delay="1" data-tilt>
+          <div class="bento-icon accent"><i data-lucide="radio"></i></div>
+          <h3>Realtime</h3>
+          <p>Статусы заказов и позиции обновляются без перезагрузки экрана.</p>
+        </article>
+
+        <article class="bento-card reveal" data-delay="2" data-tilt>
+          <div class="bento-icon success"><i data-lucide="navigation"></i></div>
+          <h3>Маршруты</h3>
+          <p>Навигация к объекту для исполнителя через встроенную карту.</p>
+        </article>
+
+        <article class="bento-card reveal" data-delay="1" data-tilt>
+          <div class="bento-icon"><i data-lucide="search"></i></div>
+          <h3>Умный поиск</h3>
+          <p>Подсказки адресов и геокодинг по Свердловской области.</p>
+        </article>
+
+        <article class="bento-card reveal" data-delay="2" data-tilt>
+          <div class="bento-icon warning"><i data-lucide="calendar"></i></div>
+          <h3>Календарь Pro</h3>
+          <p>Расписание заказов для исполнителей в SpecTech Pro.</p>
+        </article>
+
+        <article class="bento-card bento-wide reveal" data-delay="3" data-tilt>
+          <div class="bento-row">
+            <div>
+              <div class="bento-icon accent"><i data-lucide="heart"></i></div>
+              <h3>Избранное и уведомления</h3>
+              <p>Сохраняйте исполнителей, получайте push о статусе заказа и новых предложениях.</p>
+            </div>
+            <div class="notif-stack" aria-hidden="true">
+              <div class="notif-item slide-up" style="--i:0">Заказ принят</div>
+              <div class="notif-item slide-up" style="--i:1">Исполнитель в пути</div>
+              <div class="notif-item slide-up" style="--i:2">На объекте</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SHOWCASE TABS -->
+    <section class="section showcase-section" id="showcase">
+      <div class="section-head reveal">
+        <p class="section-tag">Интерфейс</p>
+        <h2 class="section-title">Посмотрите, как это<br>работает внутри</h2>
+      </div>
+
+      <div class="showcase-wrap reveal">
+        <div class="showcase-tabs" role="tablist">
+          <button type="button" class="showcase-tab active" role="tab" aria-selected="true" data-tab="customer">
+            <i data-lucide="smartphone"></i> Заказчик
+          </button>
+          <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-tab="executor">
+            <i data-lucide="truck"></i> Исполнитель
+          </button>
+          <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-tab="order">
+            <i data-lucide="file-text"></i> Заказ
+          </button>
+        </div>
+
+        <div class="showcase-panels">
+          <div class="showcase-panel active" data-panel="customer" role="tabpanel">
+            <div class="panel-mock">
+              <div class="mock-header">Что закажем сегодня?</div>
+              <div class="mock-search"><i data-lucide="search"></i> Найти технику...</div>
+              <div class="mock-actions">
+                <div class="mock-action primary"><i data-lucide="plus-circle"></i><span>Новый заказ</span></div>
+                <div class="mock-action"><i data-lucide="layout-grid"></i><span>Каталог</span></div>
+                <div class="mock-action"><i data-lucide="map"></i><span>На карте</span></div>
+                <div class="mock-action"><i data-lucide="clipboard-list"></i><span>Заказы</span></div>
+              </div>
+            </div>
+            <ul class="panel-features">
+              <li><i data-lucide="check-circle"></i> Быстрые действия с главного экрана</li>
+              <li><i data-lucide="check-circle"></i> Категории и недавние заказы</li>
+              <li><i data-lucide="check-circle"></i> Pull-to-refresh обновление</li>
+            </ul>
+          </div>
+
+          <div class="showcase-panel" data-panel="executor" role="tabpanel" hidden>
+            <div class="panel-mock executor">
+              <div class="mock-header">Мои заказы</div>
+              <div class="mock-order-card">
+                <span class="mock-badge">Новый</span>
+                <strong>Экскаватор · ул. Мира</strong>
+                <span>~3.2 км · сегодня 14:00</span>
+              </div>
+              <div class="mock-order-card muted">
+                <span class="mock-badge done">В работе</span>
+                <strong>Автокран · пр. Ленина</strong>
+                <span>завтра 09:00</span>
+              </div>
+            </div>
+            <ul class="panel-features">
+              <li><i data-lucide="check-circle"></i> Приём заказов в один тап</li>
+              <li><i data-lucide="check-circle"></i> Статус «онлайн» на карте</li>
+              <li><i data-lucide="check-circle"></i> Календарь и расписание</li>
+            </ul>
+          </div>
+
+          <div class="showcase-panel" data-panel="order" role="tabpanel" hidden>
+            <div class="panel-mock order">
+              <div class="mock-steps">
+                <div class="mock-step done"><span></span>Создан</div>
+                <div class="mock-step active"><span></span>Принят</div>
+                <div class="mock-step"><span></span>В пути</div>
+                <div class="mock-step"><span></span>На объекте</div>
+              </div>
+              <div class="mock-map-bar"><i data-lucide="map-pin"></i> Екатеринбург, ул. Примерная, 12</div>
+            </div>
+            <ul class="panel-features">
+              <li><i data-lucide="check-circle"></i> Трекинг статуса заказа</li>
+              <li><i data-lucide="check-circle"></i> Адрес и геолокация объекта</li>
+              <li><i data-lucide="check-circle"></i> Уведомления на каждом этапе</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS BAND -->
+    <section class="stats-band" id="stats-band">
+      <div class="stats-band-inner">
+        <div class="stat-block reveal">
+          <span class="stat-big" data-count="100">0</span><span class="stat-suffix">%</span>
+          <span class="stat-caption">мобильный опыт</span>
+        </div>
+        <div class="stat-block reveal" data-delay="1">
+          <span class="stat-big" data-count="3">0</span>
+          <span class="stat-caption">экрана до заказа</span>
+        </div>
+        <div class="stat-block reveal" data-delay="2">
+          <span class="stat-big">0</span>
+          <span class="stat-caption">звонков диспетчеру</span>
+        </div>
+        <div class="stat-block reveal" data-delay="3">
+          <span class="stat-big" data-count="2">0</span>
+          <span class="stat-caption">приложения в экосистеме</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MACHINES -->
+    <section class="section machines-section" id="machines">
+      <div class="section-head reveal">
+        <p class="section-tag">Каталог</p>
+        <h2 class="section-title">Выберите категорию техники</h2>
+      </div>
+
+      <div class="machine-picker reveal">
+        <div class="machine-slider">
+          <button type="button" class="slider-btn" id="slider-prev" aria-label="Предыдущая категория">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <div class="machine-stage" id="machine-stage">
+            <article class="machine-card active" data-machine="excavator">
+              <div class="machine-icon"><img src="assets/icons/excavator.svg" alt="" width="56" height="56"></div>
+              <h3>Экскаватор</h3>
+              <p>Копка, планировка, котлованы</p>
+            </article>
+            <article class="machine-card" data-machine="crane">
+              <div class="machine-icon"><img src="assets/icons/crane.svg" alt="" width="56" height="56"></div>
+              <h3>Автокран</h3>
+              <p>Монтаж и подъём грузов</p>
+            </article>
+            <article class="machine-card" data-machine="manipulator">
+              <div class="machine-icon"><img src="assets/icons/manipulator.svg" alt="" width="56" height="56"></div>
+              <h3>Манипулятор</h3>
+              <p>Доставка и разгрузка</p>
+            </article>
+            <article class="machine-card" data-machine="bulldozer">
+              <div class="machine-icon"><img src="assets/icons/bulldozer.svg" alt="" width="56" height="56"></div>
+              <h3>Бульдозер</h3>
+              <p>Срезка и выравнивание</p>
+            </article>
+            <article class="machine-card" data-machine="loader">
+              <div class="machine-icon"><img src="assets/icons/loader.svg" alt="" width="56" height="56"></div>
+              <h3>Погрузчик</h3>
+              <p>Погрузка материалов</p>
+            </article>
+            <article class="machine-card" data-machine="dump">
+              <div class="machine-icon"><img src="assets/icons/dump-truck.svg" alt="" width="56" height="56"></div>
+              <h3>Самосвал</h3>
+              <p>Вывоз грунта и сыпучих</p>
+            </article>
+          </div>
+          <button type="button" class="slider-btn" id="slider-next" aria-label="Следующая категория">
+            <i data-lucide="chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="machine-info card glass reveal">
+          <span class="machine-tag" id="machine-tag">Экскаватор</span>
+          <p class="machine-desc" id="machine-desc">Найдите ближайший экскаватор на карте, укажите адрес работ — исполнитель увидит заказ сразу.</p>
+          <a href="#apps" class="btn btn-primary btn-glow">Заказать в приложении</a>
+        </div>
+        <div class="machine-dots" id="machine-dots" role="tablist" aria-label="Категории техники"></div>
+      </div>
+    </section>
+
+    <!-- STEPS -->
+    <section class="section steps-section">
+      <div class="section-head reveal">
+        <p class="section-tag">Как это работает</p>
+        <h2 class="section-title">Три шага до техники на объекте</h2>
+      </div>
+      <div class="timeline">
+        <div class="timeline-line" aria-hidden="true"><div class="timeline-fill" id="timeline-fill"></div></div>
+        <div class="step-card reveal" data-delay="0">
+          <div class="step-node"><i data-lucide="download"></i></div>
+          <h3>Скачайте</h3>
+          <p>Заказчик или исполнитель — своё приложение из стора.</p>
+        </div>
+        <div class="step-card reveal" data-delay="1">
+          <div class="step-node"><i data-lucide="map-pin"></i></div>
+          <h3>Найдите на карте</h3>
+          <p>Фильтруйте технику, укажите адрес или выберите исполнителя.</p>
+        </div>
+        <div class="step-card reveal" data-delay="2">
+          <div class="step-node"><i data-lucide="check-circle"></i></div>
+          <h3>Работайте</h3>
+          <p>Следите за статусом и получайте уведомления в реальном времени.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section faq-section" id="faq">
+      <div class="section-head reveal">
+        <p class="section-tag">FAQ</p>
+        <h2 class="section-title">Частые вопросы</h2>
+      </div>
+      <div class="faq-list reveal">
+        <details class="faq-item">
+          <summary>Для кого подходит SpecTech?</summary>
+          <p>Для заказчиков строительных и логистических работ в Свердловской области и для владельцев спецтехники, которые хотят получать заказы онлайн.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Как найти технику рядом?</summary>
+          <p>Откройте вкладку «Карта», включите фильтр по категории и радиусу — увидите свободных исполнителей в реальном времени.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Чем отличаются SpecTech и SpecTech Pro?</summary>
+          <p>SpecTech — для заказчиков: каталог, карта, создание заказов. SpecTech Pro — для исполнителей: приём заказов, календарь, статус на карте.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Когда приложение будет в сторах?</summary>
+          <p>Сейчас идёт финальная подготовка к публикации. Оставьте email внизу страницы — сообщим о запуске первыми.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section class="section apps-section" id="apps">
+      <div class="apps-bg" aria-hidden="true"></div>
+      <div class="section-head reveal">
+        <p class="section-tag">Скачать</p>
+        <h2 class="section-title">Начните работать<br><span class="text-gradient">уже сегодня</span></h2>
+      </div>
+
+      <div class="apps-grid">
+        <article class="app-download-card reveal" data-tilt data-delay="0">
+          <span class="pill pill-primary">Заказчик</span>
+          <div class="app-download-icon"><i data-lucide="smartphone"></i></div>
+          <h3>SpecTech</h3>
+          <p>Для тех, кто заказывает спецтехнику</p>
+          <ul>
+            <li><i data-lucide="check"></i> Каталог и поиск</li>
+            <li><i data-lucide="check"></i> Карта исполнителей</li>
+            <li><i data-lucide="check"></i> Заказы и статусы</li>
+            <li><i data-lucide="check"></i> Push-уведомления</li>
+          </ul>
+          <div class="store-row">
+            <a href="#" class="store-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 20.5V3.5C3 2.91 3.34 2.39 3.84 2.15L13.69 12L3.84 21.85C3.34 21.6 3 21.09 3 20.5ZM16.81 15.12L6.05 21.34L14.54 12.85L16.81 15.12ZM20.16 10.81C20.5 11.08 20.75 11.5 20.75 12C20.75 12.5 20.53 12.9 20.18 13.18L17.89 14.5L15.39 12L17.89 9.5L20.16 10.81ZM6.05 2.66L16.81 8.88L14.54 11.15L6.05 2.66Z"/></svg><span><small>Google Play</small><strong>Скоро</strong></span></a>
+            <a href="#" class="store-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.71 19.5C17.88 20.74 17 21.95 15.66 21.97C14.32 22 13.89 21.18 12.37 21.18C10.84 21.18 10.37 21.95 9.1 22C7.79 22.05 6.8 20.68 5.96 19.47C4.25 17 2.94 12.45 4.7 9.39C5.57 7.87 7.13 6.91 8.82 6.88C10.1 6.86 11.32 7.75 12.11 7.75C12.89 7.75 14.37 6.68 15.92 6.84C16.57 6.87 18.39 7.1 19.56 8.82C19.47 8.88 17.39 10.1 17.41 12.63C17.44 15.65 20.06 16.66 20.09 16.67C20.06 16.74 19.67 18.11 18.71 19.5ZM13 3.5C13.73 2.67 14.94 2.04 15.94 2C16.07 3.17 15.6 4.35 14.9 5.19C14.21 6.04 13.07 6.7 11.95 6.61C11.8 5.46 12.36 4.26 13 3.5Z"/></svg><span><small>App Store</small><strong>Скоро</strong></span></a>
+          </div>
+        </article>
+
+        <article class="app-download-card accent-card reveal" data-tilt data-delay="1">
+          <span class="pill pill-accent">Исполнитель</span>
+          <div class="app-download-icon accent"><i data-lucide="truck"></i></div>
+          <h3>SpecTech Pro</h3>
+          <p>Для владельцев и водителей техники</p>
+          <ul>
+            <li><i data-lucide="check"></i> Приём заказов онлайн</li>
+            <li><i data-lucide="check"></i> Календарь и расписание</li>
+            <li><i data-lucide="check"></i> Статус на карте</li>
+            <li><i data-lucide="check"></i> Навигация к объекту</li>
+          </ul>
+          <div class="store-row">
+            <a href="#" class="store-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 20.5V3.5C3 2.91 3.34 2.39 3.84 2.15L13.69 12L3.84 21.85C3.34 21.6 3 21.09 3 20.5ZM16.81 15.12L6.05 21.34L14.54 12.85L16.81 15.12ZM20.16 10.81C20.5 11.08 20.75 11.5 20.75 12C20.75 12.5 20.53 12.9 20.18 13.18L17.89 14.5L15.39 12L17.89 9.5L20.16 10.81ZM6.05 2.66L16.81 8.88L14.54 11.15L6.05 2.66Z"/></svg><span><small>Google Play</small><strong>Скоро</strong></span></a>
+            <a href="#" class="store-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.71 19.5C17.88 20.74 17 21.95 15.66 21.97C14.32 22 13.89 21.18 12.37 21.18C10.84 21.18 10.37 21.95 9.1 22C7.79 22.05 6.8 20.68 5.96 19.47C4.25 17 2.94 12.45 4.7 9.39C5.57 7.87 7.13 6.91 8.82 6.88C10.1 6.86 11.32 7.75 12.11 7.75C12.89 7.75 14.37 6.68 15.92 6.84C16.57 6.87 18.39 7.1 19.56 8.82C19.47 8.88 17.39 10.1 17.41 12.63C17.44 15.65 20.06 16.66 20.09 16.67C20.06 16.74 19.67 18.11 18.71 19.5ZM13 3.5C13.73 2.67 14.94 2.04 15.94 2C16.07 3.17 15.6 4.35 14.9 5.19C14.21 6.04 13.07 6.7 11.95 6.61C11.8 5.46 12.36 4.26 13 3.5Z"/></svg><span><small>App Store</small><strong>Скоро</strong></span></a>
+          </div>
+        </article>
+      </div>
+
+      <p class="apps-note reveal">Оставьте email — сообщим о запуске первыми.</p>
+      <form class="notify-form reveal" id="notify-form">
+        <input type="email" name="email" placeholder="Ваш email" required autocomplete="email">
+        <button type="submit" class="btn btn-primary btn-glow">Уведомить меня</button>
+      </form>
+      <p class="notify-msg" id="notify-msg" hidden role="status">Спасибо! Мы сообщим о запуске.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <div class="logo footer-logo">
+          <span class="logo-mark"><i data-lucide="hard-hat"></i></span>
+          <span class="logo-text">SpecTech</span>
+        </div>
+        <p class="footer-sub">Спецтехника Свердловской области</p>
+      </div>
+      <nav class="footer-nav">
+        <a href="#platform">Платформа</a>
+        <a href="#showcase">Демо</a>
+        <a href="#faq">FAQ</a>
+        <a href="#apps">Скачать</a>
+      </nav>
+      <p class="footer-copy">© 2026 SpecTech</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="scripts/main.js"></script>
+</body>
+</html>
